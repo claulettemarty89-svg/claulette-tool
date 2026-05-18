@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Slides · Claulette Michelle</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: #080810; color: #f0eeff; min-height: 100vh; padding-bottom: 4rem; }
+
+.top-bar { border-bottom: 0.5px solid rgba(180,160,255,0.15); padding: 1.4rem 2rem; display: flex; align-items: center; justify-content: space-between; background: #080810; }
+.brand-name { font-family: 'Playfair Display', serif; font-size: 18px; color: #f0eeff; }
+.brand-sub { font-size: 10px; color: #c9a84c; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 3px; }
+.badge-top { font-size: 10px; color: #c9a84c; border: 0.5px solid rgba(201,168,76,0.35); border-radius: 20px; padding: 5px 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.steps-nav { max-width: 600px; margin: 2rem auto 0; padding: 0 2rem; display: flex; align-items: center; }
+.step-dot { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+.step-circle { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(150,120,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: rgba(180,170,220,0.4); transition: all 0.3s; }
+.step-circle.active { border-color: #c9a84c; color: #c9a84c; background: rgba(201,168,76,0.08); }
+.step-circle.done { border-color: #9b78d4; background: #9b78d4; color: #f0eeff; }
+.step-label { font-size: 10px; color: rgba(180,170,220,0.35); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; transition: color 0.3s; }
+.step-label.active { color: #c9a84c; }
+.step-label.done { color: #9b78d4; }
+.step-line { flex: 1; height: 0.5px; background: rgba(150,120,255,0.15); margin-bottom: 16px; }
+
+.hero { max-width: 600px; margin: 0 auto; padding: 2.5rem 2rem 1.5rem; text-align: center; }
+.hero-eyebrow { font-size: 11px; font-weight: 500; color: #c9a84c; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1rem; }
+.hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(24px, 5vw, 38px); font-weight: 700; color: #f0eeff; line-height: 1.2; margin-bottom: 0.85rem; }
+.hero h1 em { font-style: italic; background: linear-gradient(90deg, #c9a84c, #e8d08a, #c9a84c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero p { font-size: 15px; color: #b8b4d8; line-height: 1.75; font-weight: 300; max-width: 440px; margin: 0 auto; }
+.divider { width: 40px; height: 1px; background: linear-gradient(90deg, transparent, #c9a84c, transparent); margin: 1.75rem auto; }
+
+.section { max-width: 600px; margin: 0 auto; padding: 0 2rem; display: none; }
+.section.active { display: block; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 20px; color: #f0eeff; margin-bottom: 6px; }
+.section-desc { font-size: 14px; color: #9890c8; font-weight: 300; line-height: 1.65; margin-bottom: 1.5rem; }
+
+.arquetipos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+.arquetipo-card { border: 0.5px solid rgba(150,120,255,0.2); border-radius: 14px; padding: 1.2rem 1.1rem; cursor: pointer; transition: all 0.2s; background: rgba(100,80,160,0.05); position: relative; }
+.arquetipo-card:hover { border-color: rgba(180,150,255,0.4); background: rgba(100,80,160,0.1); }
+.arquetipo-card.selected { border-color: #c9a84c; background: rgba(201,168,76,0.07); }
+.arquetipo-card.selected::after { content: '✓'; position: absolute; top: 10px; right: 12px; font-size: 12px; color: #c9a84c; font-weight: 600; }
+.arquetipo-icon { font-size: 22px; margin-bottom: 8px; }
+.arquetipo-letra { font-size: 10px; font-weight: 700; color: #c9a84c; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 4px; }
+.arquetipo-nombre { font-family: 'Playfair Display', serif; font-size: 16px; color: #f0eeff; margin-bottom: 6px; }
+.arquetipo-desc { font-size: 12px; color: #9890c8; font-weight: 300; line-height: 1.55; }
+.arquetipo-formato { font-size: 11px; color: rgba(201,168,76,0.7); margin-top: 8px; font-style: italic; }
+
+.field-group { margin-bottom: 1.3rem; }
+.field-label { font-size: 11px; font-weight: 600; color: #c9a84c; letter-spacing: 0.12em; text-transform: uppercase; display: block; margin-bottom: 10px; }
+textarea, input[type=text] { width: 100%; background: rgba(120,100,200,0.07); border: 0.5px solid rgba(150,120,255,0.2); border-radius: 10px; padding: 14px 16px; font-size: 15px; font-family: 'Inter', sans-serif; font-weight: 300; color: #f0eeff; transition: border-color 0.2s; }
+textarea { min-height: 140px; resize: vertical; line-height: 1.75; }
+textarea:focus, input[type=text]:focus { outline: none; border-color: rgba(180,150,255,0.5); background: rgba(120,100,200,0.1); }
+textarea::placeholder, input[type=text]::placeholder { color: rgba(180,170,220,0.28); }
+.hint { font-size: 12px; color: rgba(180,170,220,0.4); margin-top: 8px; font-weight: 300; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { font-size: 13px; font-weight: 400; background: transparent; border: 0.5px solid rgba(150,120,255,0.22); border-radius: 20px; padding: 7px 15px; cursor: pointer; color: #b8b4d8; transition: all 0.15s; }
+.tag:hover { border-color: rgba(180,150,255,0.5); color: #d8d4f8; }
+.tag.active { background: linear-gradient(135deg, #7b5ea7, #9b78d4); color: #f0eeff; border-color: transparent; font-weight: 500; }
+
+.btn-main { width: 100%; padding: 16px; background: linear-gradient(135deg, #c9a84c, #e8d08a, #c9a84c); color: #0a0806; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; transition: opacity 0.15s, transform 0.1s; margin-top: 1.25rem; }
+.btn-main:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-main:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+.btn-secondary { width: 100%; padding: 14px; background: transparent; border: 0.5px solid rgba(150,120,255,0.3); border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; color: #b8b4d8; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 10px; transition: all 0.15s; }
+.btn-secondary:hover { border-color: rgba(180,150,255,0.5); color: #d8d4f8; }
+
+.loading { display: none; text-align: center; padding: 4rem 2rem; }
+.spinner { width: 28px; height: 28px; border: 1.5px solid rgba(180,150,255,0.15); border-top-color: #c9a84c; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading p { font-size: 14px; color: #b8b4d8; font-weight: 300; letter-spacing: 0.05em; }
+.loading .arquetipo-badge { display: inline-block; margin-bottom: 14px; font-size: 12px; color: #c9a84c; border: 0.5px solid rgba(201,168,76,0.3); border-radius: 20px; padding: 5px 16px; letter-spacing: 0.08em; }
+
+.result { display: none; max-width: 600px; margin: 0 auto; padding: 0 2rem; }
+.result-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 0.5px solid rgba(180,150,255,0.15); }
+.result-top h2 { font-family: 'Playfair Display', serif; font-size: 22px; color: #f0eeff; }
+.btn-reset { font-size: 11px; color: #b8b4d8; background: none; border: 0.5px solid rgba(150,120,255,0.2); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-family: 'Inter', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.btn-reset:hover { border-color: rgba(180,150,255,0.4); color: #d8d4f8; }
+.result-arquetipo-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #c9a84c; border: 0.5px solid rgba(201,168,76,0.3); border-radius: 20px; padding: 4px 12px; margin-bottom: 1.25rem; }
+
+.slide-card { border: 0.5px solid rgba(150,120,255,0.15); border-radius: 12px; padding: 1.3rem 1.5rem; margin-bottom: 12px; background: rgba(100,80,160,0.06); transition: all 0.15s; }
+.slide-card:hover { border-color: rgba(180,150,255,0.28); background: rgba(100,80,160,0.1); }
+.slide-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.slide-num { font-size: 10px; font-weight: 600; color: #c9a84c; letter-spacing: 0.1em; text-transform: uppercase; background: rgba(201,168,76,0.1); border: 0.5px solid rgba(201,168,76,0.25); padding: 3px 10px; border-radius: 20px; }
+.slide-name { font-size: 12px; color: #9890c8; font-weight: 300; }
+.slide-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #f0eeff; margin-bottom: 10px; line-height: 1.35; }
+.slide-body { font-size: 15px; color: #c8c4e8; line-height: 1.8; font-weight: 300; }
+.slide-footer { margin-top: 14px; padding-top: 12px; border-top: 0.5px solid rgba(150,120,255,0.08); display: flex; justify-content: flex-end; }
+.copy-btn { font-size: 11px; color: #c9a84c; background: none; border: 0.5px solid rgba(201,168,76,0.25); border-radius: 6px; padding: 5px 13px; cursor: pointer; font-family: 'Inter', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.copy-btn:hover { background: rgba(201,168,76,0.08); border-color: rgba(201,168,76,0.5); }
+.copy-all-btn { width: 100%; padding: 14px; background: transparent; border: 0.5px solid rgba(150,120,255,0.25); border-radius: 10px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; color: #b8b4d8; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1rem; margin-bottom: 2rem; transition: all 0.15s; }
+.copy-all-btn:hover { border-color: rgba(180,150,255,0.45); color: #d8d4f8; }
+.error-msg { background: rgba(255,70,70,0.05); border: 0.5px solid rgba(255,70,70,0.15); border-radius: 10px; padding: 1rem 1.25rem; font-size: 14px; color: rgba(255,160,160,0.85); margin-top: 1rem; display: none; font-weight: 300; }
+.footer { text-align: center; padding: 2rem; margin-top: 1rem; }
+.footer p { font-size: 10px; color: rgba(180,160,255,0.2); letter-spacing: 0.1em; text-transform: uppercase; }
+@media (max-width: 480px) { .arquetipos-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <div class="brand-name">Claulette Michelle</div>
+    <div class="brand-sub">Mentora de Mentoras</div>
+  </div>
+  <span class="badge-top">Lead Magnet · Herramienta Exclusiva</span>
+</div>
+
+<div class="steps-nav">
+  <div class="step-dot">
+    <div class="step-circle active" id="dot-1">1</div>
+    <div class="step-label active" id="lbl-1">Arquetipo</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step-dot">
+    <div class="step-circle" id="dot-2">2</div>
+    <div class="step-label" id="lbl-2">Tu material</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step-dot">
+    <div class="step-circle" id="dot-3">3</div>
+    <div class="step-label" id="lbl-3">Tus slides</div>
+  </div>
+</div>
+
+<div class="hero">
+  <p class="hero-eyebrow">Para mentoras high-ticket</p>
+  <h1>Crea contenido que filtra.<br><em>Sin drenarte.</em></h1>
+  <p>Primero descubre tu arquetipo. Luego pega una conversación real y recibe tu carrusel de 10 slides listo para publicar — desde tu voz auténtica.</p>
+</div>
+<div class="divider"></div>
+
+<div class="section active" id="step-1">
+  <div class="section-title">¿Cuál es tu arquetipo de comunicación?</div>
+  <div class="section-desc">El contenido que nace desde tu esencia natural tiene más poder y coherencia. Elige el que más te representa.</div>
+  <div class="arquetipos-grid">
+    <div class="arquetipo-card" onclick="selectArquetipo('A', this)">
+      <div class="arquetipo-icon">⚔️</div>
+      <div class="arquetipo-letra">A</div>
+      <div class="arquetipo-nombre">La Guerrera</div>
+      <div class="arquetipo-desc">Comunica con claridad, resultados concretos y pasos de acción. Sus clientas la buscan porque quieren avanzar rápido.</div>
+      <div class="arquetipo-formato">Checklist · Guía de Acción Rápida</div>
+    </div>
+    <div class="arquetipo-card" onclick="selectArquetipo('B', this)">
+      <div class="arquetipo-icon">🌿</div>
+      <div class="arquetipo-letra">B</div>
+      <div class="arquetipo-nombre">La Sanadora</div>
+      <div class="arquetipo-desc">Comunica desde la emoción y la conexión. Sus clientas la buscan porque quieren sentirse vistas y acompañadas.</div>
+      <div class="arquetipo-formato">Workbook de Reflexión · Audio de Activación</div>
+    </div>
+    <div class="arquetipo-card" onclick="selectArquetipo('C', this)">
+      <div class="arquetipo-icon">✨</div>
+      <div class="arquetipo-letra">C</div>
+      <div class="arquetipo-nombre">La Visionaria</div>
+      <div class="arquetipo-desc">Comunica con metáforas, visión de futuro e inspiración. Sus clientas la buscan porque quieren expandirse.</div>
+      <div class="arquetipo-formato">Mapa de Visión · Mini Manifiesto</div>
+    </div>
+    <div class="arquetipo-card" onclick="selectArquetipo('D', this)">
+      <div class="arquetipo-icon">🏛️</div>
+      <div class="arquetipo-letra">D</div>
+      <div class="arquetipo-nombre">La Estratega</div>
+      <div class="arquetipo-desc">Comunica con datos, sistemas y frameworks propios. Sus clientas la buscan porque quieren el método exacto.</div>
+      <div class="arquetipo-formato">Framework Propio · Diagnóstico</div>
+    </div>
+  </div>
+  <button class="btn-main" id="btn-step1" onclick="goToStep2()" disabled>Continuar con mi arquetipo →</button>
+  <div class="error-msg" id="error-step1">Por favor selecciona tu arquetipo para continuar.</div>
+</div>
+
+<div class="section" id="step-2">
+  <div class="section-title">Tu material real</div>
+  <div class="section-desc">Pega lo que tus clientas te dicen. De aquí nacerán tus slides con tu voz y tu arquetipo.</div>
+  <div class="field-group">
+    <label class="field-label">Tu conversación, objeciones o notas de llamada</label>
+    <textarea id="conversation" placeholder="Pega aquí una conversación con una mentora, objeciones que recibiste en DM, o notas de una llamada de ventas. No necesitas editarla. Pégala tal como está..."></textarea>
+    <p class="hint">Cuanto más real sea el input, más auténtico y poderoso será tu carrusel.</p>
+  </div>
+  <div class="field-group">
+    <label class="field-label">Dolor principal que quieres atacar</label>
+    <div class="tags">
+      <span class="tag" onclick="toggleTag(this)">No atraen clientas ideales</span>
+      <span class="tag" onclick="toggleTag(this)">Se drenan energéticamente</span>
+      <span class="tag" onclick="toggleTag(this)">Bajan su precio o se justifican</span>
+      <span class="tag" onclick="toggleTag(this)">Persiguen clientes por DM</span>
+      <span class="tag" onclick="toggleTag(this)">No cierran en high-ticket</span>
+      <span class="tag" onclick="toggleTag(this)">Publican desde el miedo</span>
+      <span class="tag" onclick="toggleTag(this)">Frecuencia baja en su comunicación</span>
+      <span class="tag" onclick="toggleTag(this)">Trabajan demasiado sin resultados</span>
+    </div>
+    <input type="text" id="custom-pain" placeholder="O escribe el tuyo aquí..." style="margin-top: 12px;">
+  </div>
+  <div class="field-group">
+    <label class="field-label">Palabra clave de tu recurso para el CTA</label>
+    <input type="text" id="resource-name" placeholder="Ej: FRECUENCIA · ECOSISTEMA · MASTERCLASS">
+    <p class="hint">La palabra que tus seguidoras comentarán para recibir tu recurso por DM.</p>
+  </div>
+  <button class="btn-main" onclick="generateSlides()">Generar mis 10 slides ✦</button>
+  <button class="btn-secondary" onclick="goToStep1()">← Cambiar mi arquetipo</button>
+  <div class="error-msg" id="error-step2"></div>
+</div>
+
+<div class="loading" id="loading-section">
+  <div class="arquetipo-badge" id="loading-badge"></div>
+  <div class="spinner"></div>
+  <p>Creando tu carrusel desde tu esencia...</p>
+</div>
+
+<div class="result" id="result-section">
+  <div class="result-arquetipo-tag" id="result-arquetipo-tag"></div>
+  <div class="result-top">
+    <h2>Tus 10 slides</h2>
+    <button class="btn-reset" onclick="resetAll()">Empezar de nuevo</button>
+  </div>
+  <div id="slides-container"></div>
+  <button class="copy-all-btn" onclick="copyAll()">Copiar todos los slides</button>
+</div>
+
+<div class="footer">
+  <p>© Claulette Michelle · Mentora de Mentoras · Todos los derechos reservados</p>
+</div>
+
+<script>
+let selectedArquetipo = null;
+let selectedTags = [];
+let slidesData = [];
+
+const arquetipos = {
+  A: { nombre: 'La Guerrera', icono: '⚔️', formato: 'Checklist · Guía de Acción Rápida',
+    estilo: 'directo, orientado a resultados concretos y pasos de acción claros. Usa números, plazos y logros medibles. Sin relleno emocional.',
+    estructura: 'Título con número + resultado concreto. Pasos claros: qué hacer + por qué importa + cómo saber que lo logró. Cierre con impulso y CTA directo.' },
+  B: { nombre: 'La Sanadora', icono: '🌿', formato: 'Workbook de Reflexión · Audio de Activación',
+    estilo: 'empático, desde la emoción y la historia personal. Valida el dolor antes de dar soluciones. Tono íntimo de acompañamiento.',
+    estructura: 'Introduce validando el dolor. Preguntas de síntoma a raíz. Cierre con esperanza y CTA desde la ternura.' },
+  C: { nombre: 'La Visionaria', icono: '✨', formato: 'Mapa de Visión · Mini Manifiesto',
+    estilo: 'inspiracional, con metáforas poderosas y visión de futuro expansiva. Habla a la identidad, no al problema.',
+    estructura: 'Apertura con metáfora. Tres mundos: hoy / obstáculo / futuro. Preguntas de visión. Declaración ancla. CTA desde la inspiración.' },
+  D: { nombre: 'La Estratega', icono: '🏛️', formato: 'Framework Propio · Diagnóstico',
+    estilo: 'analítico, con sistemas propios y frameworks. Posiciona desde la autoridad metodológica.',
+    estructura: 'Nombre el framework. Explica cada elemento en 3-5 puntos. Diagnóstico de dónde está su cliente. CTA a la Masterclass.' }
+};
+
+function selectArquetipo(letra, card) {
+  document.querySelectorAll('.arquetipo-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedArquetipo = letra;
+  document.getElementById('btn-step1').disabled = false;
+  document.getElementById('error-step1').style.display = 'none';
+}
+
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById(`dot-${i}`).className = 'step-circle';
+    document.getElementById(`lbl-${i}`).className = 'step-label';
+  });
+  for (let i = 1; i < n; i++) {
+    document.getElementById(`dot-${i}`).className = 'step-circle done';
+    document.getElementById(`lbl-${i}`).className = 'step-label done';
+  }
+  document.getElementById(`dot-${n}`).className = 'step-circle active';
+  document.getElementById(`lbl-${n}`).className = 'step-label active';
+}
+
+function goToStep1() {
+  document.getElementById('step-1').classList.add('active');
+  document.getElementById('step-2').classList.remove('active');
+  document.getElementById('result-section').style.display = 'none';
+  setStep(1); window.scrollTo(0,0);
+}
+
+function goToStep2() {
+  if (!selectedArquetipo) { document.getElementById('error-step1').style.display = 'block'; return; }
+  document.getElementById('step-1').classList.remove('active');
+  document.getElementById('step-2').classList.add('active');
+  setStep(2); window.scrollTo(0,0);
+}
+
+function toggleTag(el) {
+  el.classList.toggle('active');
+  const val = el.textContent.trim();
+  selectedTags = el.classList.contains('active') ? [...selectedTags, val] : selectedTags.filter(t => t !== val);
+}
+
+function resetAll() {
+  selectedArquetipo = null; selectedTags = []; slidesData = [];
+  document.querySelectorAll('.arquetipo-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+  document.getElementById('conversation').value = '';
+  document.getElementById('custom-pain').value = '';
+  document.getElementById('resource-name').value = '';
+  document.getElementById('btn-step1').disabled = true;
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('step-2').classList.remove('active');
+  document.getElementById('step-1').classList.add('active');
+  setStep(1); window.scrollTo(0,0);
+}
+
+async function generateSlides() {
+  const conversation = document.getElementById('conversation').value.trim();
+  const customPain = document.getElementById('custom-pain').value.trim();
+  const resourceName = document.getElementById('resource-name').value.trim() || 'FRECUENCIA';
+  if (!conversation) {
+    const err = document.getElementById('error-step2');
+    err.textContent = 'Por favor pega una conversación, objeciones o notas para continuar.';
+    err.style.display = 'block'; return;
+  }
+  const pains = [...selectedTags];
+  if (customPain) pains.push(customPain);
+  const painText = pains.length > 0 ? pains.join(', ') : 'drenaje energético y dificultad para atraer clientes high-ticket';
+  const arq = arquetipos[selectedArquetipo];
+
+  document.getElementById('step-2').classList.remove('active');
+  document.getElementById('loading-section').style.display = 'block';
+  document.getElementById('loading-badge').textContent = `${arq.icono} ${arq.nombre}`;
+  document.getElementById('error-step2').style.display = 'none';
+  setStep(3);
+
+  const systemPrompt = `Eres la asistente de contenido de Claulette Michelle, mentora de mentoras high-ticket especializada en vender sin drenarse energéticamente.
+
+La mentora tiene el arquetipo: ${selectedArquetipo} · ${arq.nombre}
+Estilo de comunicación: ${arq.estilo}
+Formato natural: ${arq.formato}
+Estructura: ${arq.estructura}
+
+Crea 10 slides confrontativos y disruptivos ADAPTADOS al arquetipo. La Guerrera es directa, la Sanadora empática, la Visionaria expansiva, la Estratega metodológica.
+
+Filosofía: la energía es la moneda de cambio. Atrae desde la frecuencia, no desde la necesidad.
+
+Estructura de los 10 slides:
+1. El Gancho · 2. La Confesión · 3. El Error de la Educación · 4. La Verdad Incómoda · 5. El Estado Actual del Cliente · 6. El Punto de Quiebre · 7. Lo que Busca el Cliente High-Ticket · 8. Perspectiva sobre Valor · 9. El Por Qué de sus Resultados · 10. Llamado a la Acción
+
+Reglas: usa "tú" directo. Título máximo 12 palabras. Cuerpo 55-80 palabras. Extrae dolores reales de la conversación.
+
+RESPONDE SOLO con JSON válido, sin texto extra, sin backticks, sin explicaciones:
+{"slides":[{"num":1,"name":"El Gancho","title":"...","body":"..."},...]}`;
+
+  const userPrompt = `Conversación:\n---\n${conversation}\n---\nDolores: ${painText}\nCTA: ${resourceName}`;
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ system: systemPrompt, user: userPrompt })
+    });
+    const data = await res.json();
+    const raw = data.text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(raw);
+    slidesData = parsed.slides;
+    renderSlides(slidesData);
+  } catch (err) {
+    document.getElementById('loading-section').style.display = 'none';
+    document.getElementById('step-2').classList.add('active');
+    setStep(2);
+    const errEl = document.getElementById('error-step2');
+    errEl.textContent = 'Ocurrió un error. Verifica tu conexión e intenta de nuevo.';
+    errEl.style.display = 'block';
+  }
+}
+
+function renderSlides(slides) {
+  document.getElementById('loading-section').style.display = 'none';
+  const arq = arquetipos[selectedArquetipo];
+  document.getElementById('result-arquetipo-tag').innerHTML = `${arq.icono} Arquetipo ${selectedArquetipo} · ${arq.nombre} · ${arq.formato}`;
+  const container = document.getElementById('slides-container');
+  container.innerHTML = '';
+  slides.forEach((slide, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide-card';
+    div.innerHTML = `
+      <div class="slide-meta">
+        <span class="slide-num">Slide ${slide.num}</span>
+        <span class="slide-name">${slide.name}</span>
+      </div>
+      <div class="slide-title">${slide.title}</div>
+      <div class="slide-body">${slide.body}</div>
+      <div class="slide-footer"><button class="copy-btn" data-i="${i}">Copiar slide</button></div>`;
+    container.appendChild(div);
+  });
+  container.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function() { copySlide(parseInt(this.dataset.i), this); });
+  });
+  document.getElementById('result-section').style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function copySlide(i, btn) {
+  const s = slidesData[i];
+  navigator.clipboard.writeText(`Slide ${s.num}: ${s.name}\n\n${s.title}\n\n${s.body}`).then(() => {
+    const orig = btn.textContent; btn.textContent = 'Copiado ✓';
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+
+function copyAll() {
+  if (!slidesData.length) return;
+  const arq = arquetipos[selectedArquetipo];
+  const text = `Arquetipo ${selectedArquetipo}: ${arq.nombre}\n${'─'.repeat(40)}\n\n` +
+    slidesData.map(s => `--- Slide ${s.num}: ${s.name} ---\n\n${s.title}\n\n${s.body}`).join('\n\n\n');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-all-btn');
+    const orig = btn.textContent; btn.textContent = 'Copiado ✓';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+</script>
+</body>
+</html>
